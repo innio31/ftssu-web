@@ -12,6 +12,7 @@ export default function ReportTheft() {
 
     const [zoneInfo, setZoneInfo] = useState(null);
     const [zoneNotFound, setZoneNotFound] = useState(false);
+    const [allZones, setAllZones] = useState([]);
     const [submitting, setSubmitting] = useState(false);
     const [result, setResult] = useState(null);
     const [error, setError] = useState('');
@@ -32,14 +33,22 @@ export default function ReportTheft() {
         if (!router.isReady) return;
         const code = typeof zone === 'string' ? zone : '';
         setForm((f) => ({ ...f, zone_code: code }));
+        const loadAllZones = () => api.getZones().then((d) => {
+            if (d.success) setAllZones(d.zones || []);
+        }).catch(() => {});
+
         if (code) {
             api.getZones(code).then((data) => {
                 if (data.success && data.zone) {
                     setZoneInfo(data.zone);
                 } else {
                     setZoneNotFound(true);
+                    loadAllZones();
                 }
-            }).catch(() => setZoneNotFound(true));
+            }).catch(() => { setZoneNotFound(true); loadAllZones(); });
+        } else {
+            // Opened without a QR code -- let the reporter pick the zone
+            loadAllZones();
         }
     }, [router.isReady, zone]);
 
@@ -99,7 +108,7 @@ export default function ReportTheft() {
 
                 {zoneNotFound && (
                     <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm rounded-lg p-3 mb-4">
-                        We couldn't recognise that zone code automatically -- please type your zone/area below so stewards there can be alerted.
+                        We couldn't recognise that QR code -- please pick your area below so stewards there can be alerted.
                     </div>
                 )}
 
@@ -113,7 +122,10 @@ export default function ReportTheft() {
                         {zoneInfo ? (
                             <div className="input bg-gray-100 text-gray-700">{zoneInfo.name} ({zoneInfo.code})</div>
                         ) : (
-                            <input className="input" value={form.zone_code} onChange={update('zone_code')} placeholder="e.g. Main Auditorium Gate, LOC-7" required />
+                            <select className="input" value={form.zone_code} onChange={update('zone_code')} required>
+                                <option value="">Select the area...</option>
+                                {allZones.map((z) => <option key={z.code} value={z.code}>{z.name}</option>)}
+                            </select>
                         )}
                     </div>
 

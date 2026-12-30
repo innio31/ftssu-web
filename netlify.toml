@@ -12,6 +12,18 @@
   status = 200
   force = true
 
+# Public theft report page -- must never fall through to the login SPA
+# shell. Covers /report, /report/ and QR links like /report?zone=LOC-7.
+[[redirects]]
+  from = "/report"
+  to = "/report/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/report/"
+  to = "/report/index.html"
+  status = 200
+
 # Recruitment & Training recruit detail is a dynamic route -- route any
 # /recruitment-training/<id> path (no literal file, e.g. a refresh or
 # deep link) to the exported [id] template. Static subpages like

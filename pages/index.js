@@ -204,6 +204,14 @@ export default function LoginPage() {
                         ? 'Default password is your last name (lowercase)'
                         : 'Members sign in with their ID Card Number only'}
                 </p>
+
+                {/* Public entry point -- no login needed to report a stolen phone */}
+                <div className="mt-6 pt-5 border-t border-gray-200 text-center">
+                    <p className="text-sm text-gray-500 mb-2">Not a member? Lost a phone at a service?</p>
+                    <a href="/report/" className="inline-block w-full border-2 border-red-600 text-red-600 py-3 rounded-lg font-semibold hover:bg-red-50">
+                        📱 Report a stolen phone
+                    </a>
+                </div>
             </div>
         </div>
     )

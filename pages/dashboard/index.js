@@ -266,6 +266,15 @@ export default function Dashboard() {
                         </button>
                     )}
 
+                    {/* Phone Theft Report & Recovery - any staff member (not a plain Member), mirrors backend theft_is_staff() */}
+                    {member?.role && member.role !== 'Member' && (
+                        <button onClick={() => router.push('/theft')}
+                            className="flex flex-col items-center py-2 px-3 rounded-lg transition flex-shrink-0 min-w-[60px] text-gray-500">
+                            <span className="text-xl">📱</span>
+                            <span className="text-xs mt-1 font-medium">Theft</span>
+                        </button>
+                    )}
+
                     {/* Admin Panel Tab - Only Full Access Roles */}
                     {canAccessAdminPanel(member?.role) && (
                         <button onClick={() => setActiveTab('itadmin')}

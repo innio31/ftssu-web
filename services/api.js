@@ -244,4 +244,226 @@ export const api = {
         const response = await fetch(`/api/rt_get_commands.php`);
         return response.json();
     },
+
+    // ===== Phone Theft Report & Recovery =====
+
+    // Public (no auth) - zones for the QR-prefilled report page
+    getZones: async (code = null) => {
+        const url = code ? `/api/get_zones.php?code=${encodeURIComponent(code)}` : `/api/get_zones.php`;
+        const response = await fetch(url);
+        return response.json();
+    },
+
+    // Public (no auth) - submit a theft report
+    submitTheftReport: async (reportData) => {
+        const response = await fetch(`/api/theft_report_submit.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(reportData),
+        });
+        return response.json();
+    },
+
+    // Staff - incident dashboard
+    getIncidents: async (memberId, filters = {}) => {
+        const params = new URLSearchParams({ member_id: memberId, ...filters });
+        const response = await fetch(`/api/get_incidents.php?${params}`);
+        return response.json();
+    },
+
+    getIncident: async (memberId, incidentId) => {
+        const response = await fetch(`/api/get_incident.php?member_id=${memberId}&id=${incidentId}`);
+        return response.json();
+    },
+
+    updateIncidentStatus: async (memberId, incidentId, status, extra = {}) => {
+        const response = await fetch(`/api/update_incident_status.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, id: incidentId, status, ...extra }),
+        });
+        return response.json();
+    },
+
+    addIncidentUpdate: async (memberId, incidentId, note, extra = {}) => {
+        const response = await fetch(`/api/add_incident_update.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, incident_id: incidentId, note, ...extra }),
+        });
+        return response.json();
+    },
+
+    // Lost & Found desk
+    getFoundItems: async (memberId, filters = {}) => {
+        const params = new URLSearchParams({ member_id: memberId, ...filters });
+        const response = await fetch(`/api/found_items_list.php?${params}`);
+        return response.json();
+    },
+
+    addFoundItem: async (formData) => {
+        // formData is a FormData instance (multipart, for the optional photo)
+        const response = await fetch(`/api/found_items_add.php`, {
+            method: 'POST',
+            body: formData,
+        });
+        return response.json();
+    },
+
+    matchFoundItem: async (memberId, foundItemId) => {
+        const response = await fetch(`/api/found_items_match.php?member_id=${memberId}&found_item_id=${foundItemId}`);
+        return response.json();
+    },
+
+    createHandover: async (handoverData) => {
+        const response = await fetch(`/api/handover_create.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(handoverData),
+        });
+        return response.json();
+    },
+
+    getHandovers: async (memberId, filters = {}) => {
+        const params = new URLSearchParams({ member_id: memberId, ...filters });
+        const response = await fetch(`/api/get_handovers.php?${params}`);
+        return response.json();
+    },
+
+    // Zones admin
+    getZonesAdmin: async (memberId) => {
+        const response = await fetch(`/api/get_zones_admin.php?member_id=${memberId}`);
+        return response.json();
+    },
+
+    addZone: async (memberId, zoneData) => {
+        const response = await fetch(`/api/add_zone.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, ...zoneData }),
+        });
+        return response.json();
+    },
+
+    updateZone: async (memberId, zoneId, changes) => {
+        const response = await fetch(`/api/update_zone.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, id: zoneId, ...changes }),
+        });
+        return response.json();
+    },
+
+    // Commands admin
+    getCommandsAdmin: async (memberId) => {
+        const response = await fetch(`/api/get_commands_admin.php?member_id=${memberId}`);
+        return response.json();
+    },
+
+    addCommand: async (memberId, commandData) => {
+        const response = await fetch(`/api/add_command.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, ...commandData }),
+        });
+        return response.json();
+    },
+
+    updateCommand: async (memberId, commandId, changes) => {
+        const response = await fetch(`/api/update_command.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, id: commandId, ...changes }),
+        });
+        return response.json();
+    },
+
+    // Departments admin
+    getDepartments: async (includeInactive = false, memberId) => {
+        let url = `/api/get_departments.php?member_id=${memberId}`;
+        if (includeInactive) url += `&include_inactive=1`;
+        const response = await fetch(url);
+        return response.json();
+    },
+
+    addDepartment: async (memberId, departmentData) => {
+        const response = await fetch(`/api/add_department.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, ...departmentData }),
+        });
+        return response.json();
+    },
+
+    updateDepartment: async (memberId, departmentId, changes) => {
+        const response = await fetch(`/api/update_department.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, id: departmentId, ...changes }),
+        });
+        return response.json();
+    },
+
+    getDepartmentHeads: async (memberId, includeHistory = false) => {
+        let url = `/api/get_department_heads.php?member_id=${memberId}`;
+        if (includeHistory) url += `&include_history=1`;
+        const response = await fetch(url);
+        return response.json();
+    },
+
+    assignDepartmentHead: async (memberId, departmentId, targetMemberId) => {
+        const response = await fetch(`/api/assign_department_head.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, department_id: departmentId, target_member_id: targetMemberId }),
+        });
+        return response.json();
+    },
+
+    revokeDepartmentHead: async (memberId, departmentId) => {
+        const response = await fetch(`/api/revoke_department_head.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, department_id: departmentId }),
+        });
+        return response.json();
+    },
+
+    // Roster
+    getRosterPeriods: async (memberId) => {
+        const response = await fetch(`/api/get_roster_period.php?member_id=${memberId}`);
+        return response.json();
+    },
+
+    getRosterPeriod: async (memberId, periodId) => {
+        const response = await fetch(`/api/get_roster_period.php?member_id=${memberId}&id=${periodId}`);
+        return response.json();
+    },
+
+    createRosterPeriod: async (memberId, periodData) => {
+        const response = await fetch(`/api/create_roster_period.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, ...periodData }),
+        });
+        return response.json();
+    },
+
+    saveRosterAssignment: async (memberId, assignmentData) => {
+        const response = await fetch(`/api/save_roster_assignment.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, ...assignmentData }),
+        });
+        return response.json();
+    },
+
+    publishRosterPeriod: async (memberId, periodId) => {
+        const response = await fetch(`/api/publish_roster_period.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ member_id: memberId, roster_period_id: periodId }),
+        });
+        return response.json();
+    },
 };
